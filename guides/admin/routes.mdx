@@ -1,0 +1,66 @@
+---
+title: 'Creating and Managing Transport Routes — TranslogiX'
+description: 'How to create and manage routes in TranslogiX, including billing rate vs vendor rate, estimated time, distance, and how routes link to shipments.'
+---
+
+Routes define pre-configured origin-to-destination lanes used across your logistics network. Each route stores distance and estimated transit time, and carries two separate pricing rates — one for what you charge the customer and one for what you pay the transporter. Routes can be linked to individual shipments to populate these values automatically.
+
+## Route fields
+
+| Field | Required | Description |
+|---|---|---|
+| `origin` | Yes | Plain-text starting location of the route (e.g., "Mumbai"). |
+| `destination` | Yes | Plain-text ending location of the route (e.g., "Pune"). |
+| `distanceKm` | Yes | Route distance in kilometers. Must be a positive number. Displayed with locale formatting (e.g., 1,200 km). |
+| `estimatedTime` | Yes | Free-text estimated transit time (e.g., "6 hours", "2 days"). |
+| `billingRate` | Yes | The rate charged to the customer in Indian Rupees (₹). Must be a positive number. |
+| `vendorRate` | Yes | The rate paid to the transporter in Indian Rupees (₹). Must be a positive number. |
+
+### Billing rate vs vendor rate
+
+These two fields represent opposite sides of the same transaction:
+
+- **Billing rate** — the amount you invoice the customer for this route. This is your revenue per shipment on this lane.
+- **Vendor rate** — the amount you pay the transporter for completing this route. This is your cost.
+
+The difference between the two is your margin on the route. Both are stored as decimal values and displayed formatted with the ₹ symbol and `en-IN` locale grouping (e.g., ₹12,500).
+
+<Tip>
+Keep billing rates and vendor rates up to date as fuel costs and market rates change. Shipments already created are not retroactively updated when you edit a route.
+</Tip>
+
+## Routes list
+
+Navigate to **Admin → Routes** to see all configured routes in a table. The table columns are: Origin, Destination, Distance, Est. Time, Billing Rate, Vendor Rate, and Actions.
+
+A search bar filters routes by origin or destination name as you type.
+
+## Creating a route
+
+<Steps>
+  <Step title="Open the new route form">
+    Click **Add Route** in the top-right corner of the Routes list. This navigates to `/admin/routes/new`.
+  </Step>
+  <Step title="Fill in all fields">
+    All six fields are required. Enter the origin and destination as plain text, the distance in kilometers as a number, the estimated time as a free-text string, and both billing and vendor rates as numbers in Indian Rupees.
+  </Step>
+  <Step title="Save the route">
+    Click **Save**. The route is immediately available for selection when creating or editing a shipment.
+  </Step>
+</Steps>
+
+## Editing a route
+
+Click the pencil icon on any route row to open the edit form at `/admin/routes/{id}/edit`. All fields can be updated. Changes affect only future shipment assignments — existing shipments that reference this route retain the route's origin, destination, distance, and estimated time at the time of their detail page render, but do not store a snapshot of the rates.
+
+## Using routes in shipments
+
+When creating or editing a shipment, the `routeId` optional field lets you select a route from a dropdown. Once a route is linked, the shipment detail page displays:
+
+- The route's origin and destination (as a formatted "Origin → Destination" string)
+- The route's distance in kilometers
+- The route's estimated transit time
+
+<Note>
+Attaching a route to a shipment does not automatically set the shipment's source or destination fields. Those remain independent free-text values on the shipment itself. The route link provides reference data only.
+</Note>

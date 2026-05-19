@@ -1,0 +1,174 @@
+---
+title: "Deploying TranslogiX to Production and Locally"
+description: "Set up TranslogiX for local development with Docker Compose or build and run a production-ready server with pnpm build and pnpm start."
+---
+
+This guide covers how to run TranslogiX in two modes: a local development environment backed by Docker Compose, and a production build served by the Next.js standalone server. Both modes require the same environment variables and a reachable PostgreSQL database.
+
+## Prerequisites
+
+- **Node.js 20 or higher** — TranslogiX targets `@types/node ^20` and uses Next.js 16 with React 19.
+- **pnpm** — TranslogiX uses pnpm as its package manager. Install it with `npm install -g pnpm`.
+- **Docker** — Required for the local development database. Not required if you bring your own PostgreSQL instance.
+
+## Environment variables
+
+Both development and production deployments require these three environment variables. Create a `.env` file in the project root (or set them in your deployment environment):
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/translogix
+BETTER_AUTH_SECRET=your-secret-key-min-32-chars
+BETTER_AUTH_URL=https://your-domain.com
+```
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | Yes | Full PostgreSQL connection string. Used by Drizzle ORM and `drizzle-kit` to connect to the database. |
+| `BETTER_AUTH_SECRET` | Yes | Secret used to sign and verify authentication session tokens. Use at least 32 random characters in production. |
+| `BETTER_AUTH_URL` | Yes | The public base URL of the application, including protocol and domain. BetterAuth uses this for cookie configuration and redirect URLs. |
+
+<Warning>
+Never commit `.env` to version control. Use environment injection through your hosting platform or a secrets manager in production. Set `BETTER_AUTH_URL` to your actual public domain — using `http://localhost:3000` in production will break authentication redirects.
+</Warning>
+
+## Local development
+
+The recommended local setup uses Docker Compose to run PostgreSQL alongside the Next.js dev server.
+
+<Steps>
+
+<Step title="Install dependencies">
+
+```bash
+pnpm install
+```
+
+</Step>
+
+<Step title="Start the database">
+
+The included `docker-compose.yml` starts a PostgreSQL 16 container named `translogix-postgres` on port `5432`:
+
+```bash
+docker compose up -d
+```
+
+The container is configured with a health check (`pg_isready`) that polls every 5 seconds. The default credentials are:
+
+| Setting | Value |
+|---|---|
+| User | `postgres` |
+| Password | `postgres` |
+| Database | `translogix` |
+| Port | `5432` |
+
+These match the default `DATABASE_URL` value shown above.
+
+</Step>
+
+<Step title="Apply the schema">
+
+Push the Drizzle schema to the database. This creates all tables without generating migration files:
+
+```bash
+pnpm db:push
+```
+
+To generate and apply versioned SQL migration files instead, use:
+
+```bash
+pnpm db:migrate
+```
+
+</Step>
+
+<Step title="Seed sample data (optional)">
+
+```bash
+pnpm db:seed
+```
+
+This populates the database with transporters, vehicles, routes, shipments, tracking updates, and four user accounts. See the [Quickstart](/quickstart) for the full list of seeded records.
+
+</Step>
+
+<Step title="Start the dev server">
+
+```bash
+pnpm dev
+```
+
+This starts Next.js with Turbopack at `http://localhost:3000`.
+
+</Step>
+
+</Steps>
+
+## Production build
+
+For production, build the application and start it with the Next.js production server.
+
+<Steps>
+
+<Step title="Set environment variables">
+
+Configure `DATABASE_URL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` in your server environment before building. `BETTER_AUTH_URL` must be set to your public domain.
+
+</Step>
+
+<Step title="Install dependencies">
+
+```bash
+pnpm install
+```
+
+</Step>
+
+<Step title="Apply the schema">
+
+Run this once against your production database before starting the app for the first time, and again after any schema changes:
+
+```bash
+pnpm db:push
+```
+
+</Step>
+
+<Step title="Build the application">
+
+```bash
+pnpm build
+```
+
+This runs `next build` and produces an optimized production build in `.next/`.
+
+</Step>
+
+<Step title="Start the production server">
+
+```bash
+pnpm start
+```
+
+This runs `next start`, which serves the production build. The server listens on port `3000` by default.
+
+</Step>
+
+</Steps>
+
+<Tip>
+To verify your TypeScript types before deploying, run `pnpm typecheck`. To check for lint errors, run `pnpm lint`.
+</Tip>
+
+## Database management
+
+| Command | Description |
+|---|---|
+| `pnpm db:push` | Apply the current schema to the database without generating migration files. Recommended for development and simple deployments. |
+| `pnpm db:migrate` | Generate and apply versioned SQL migration files via `drizzle-kit migrate`. Recommended when you need a migration history. |
+| `pnpm db:seed` | Clear all tables and insert sample data including users, transporters, vehicles, routes, and shipments. |
+| `pnpm db:studio` | Open Drizzle Studio in the browser for a visual database editor. |
+
+<Note>
+`pnpm db:seed` deletes all existing rows before inserting new ones. Do not run it against a production database containing real data.
+</Note>

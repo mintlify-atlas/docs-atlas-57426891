@@ -1,0 +1,65 @@
+---
+title: "AI Operations Dashboard Overview"
+description: "A guide to the AI Operations dashboard for TranslogiX admins: summary cards, integration badges, live data refresh, and links to sub-feature pages."
+---
+
+The AI Operations dashboard gives TranslogiX admins a single view of live logistics intelligence at `/admin/ai-ops`. It pulls together GPS tracking, route optimization, rerouting suggestions, delay predictions, and vehicle maintenance scoring — all generated on demand from the `operations-intelligence` API and displayed without requiring a page reload.
+
+## Summary cards
+
+Five metric cards appear at the top of the dashboard. Each card displays a real-time count sourced from the latest intelligence snapshot.
+
+<CardGroup cols={3}>
+  <Card title="Active Shipments" icon="truck">
+    The number of shipments currently in motion. Counts every shipment that is being tracked by the system at the time the data was generated.
+  </Card>
+  <Card title="GPS Signals" icon="map-pin">
+    The number of vehicles actively reporting GPS coordinates. A vehicle contributes a signal only when its shipment has a known latitude and longitude.
+  </Card>
+  <Card title="Reroutes" icon="route">
+    The number of active shipments for which the system has generated a rerouting recommendation based on current traffic or weather conditions.
+  </Card>
+  <Card title="Delay Alerts" icon="clock">
+    The count of shipments scored at **High** delay risk. These are the shipments most likely to miss their delivery deadline.
+  </Card>
+  <Card title="Maintenance Alerts" icon="wrench">
+    The count of vehicles scored at **High** maintenance risk. These vehicles are flagged for immediate attention before their next assignment.
+  </Card>
+</CardGroup>
+
+## Integration badges
+
+Below the page title, three badges indicate the status of external data integrations used to generate the intelligence snapshot.
+
+| Badge | Filled (live) | Outlined (estimated) |
+|---|---|---|
+| **Google Routes traffic** | Traffic data was fetched from the Google Routes API | Traffic conditions are estimated from internal heuristics |
+| **Weather** | Weather data was fetched from OpenWeather | Weather conditions are estimated from internal heuristics |
+| **Google map** | A Google Maps API key is configured; the live map renders | No API key is set; GPS data is available but the map panel is not rendered |
+
+<Note>
+  The badge states reflect the data in the current snapshot. Configuring the relevant API keys and re-refreshing the page will promote estimated sources to live ones.
+</Note>
+
+## Data timestamp and refresh
+
+The dashboard shows a relative timestamp beneath the page title — for example, "Updated 3 minutes ago" — indicating when the intelligence snapshot was last generated.
+
+Data does not auto-refresh while the page is open. Use the **Refresh** button in the top-right corner to request a new snapshot from the API at any time. All summary cards, badges, and sub-sections update together when the refresh completes.
+
+<Tip>
+  If an error occurs during a refresh, an alert card is shown with a **Try Again** button that retries the same API call.
+</Tip>
+
+## Sub-pages
+
+The dashboard content is organized into two detailed guides:
+
+<CardGroup cols={2}>
+  <Card title="Route optimization" icon="sparkles" href="/guides/ai-ops/route-optimization">
+    Live GPS tracking on Google Maps, AI/ML optimization suggestions for unassigned shipments, and traffic and weather rerouting recommendations.
+  </Card>
+  <Card title="Delay and maintenance" icon="gauge" href="/guides/ai-ops/delay-and-maintenance">
+    Predictive delay analysis with risk scoring per shipment, and predictive vehicle maintenance with one-click status updates.
+  </Card>
+</CardGroup>

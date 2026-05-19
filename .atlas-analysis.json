@@ -1,0 +1,107 @@
+{
+  "projectType": "saas",
+  "projectName": "TranslogiX",
+  "projectDescription": "A full-stack multi-role logistics management platform for tracking shipments, managing transporters and vehicles, and leveraging AI-powered operations intelligence.",
+  "theme": "luma",
+  "primaryColor": "#2563eb",
+  "lightColor": "#eff6ff",
+  "darkColor": "#1d4ed8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/roles-and-permissions",
+              "concepts/data-model",
+              "concepts/shipment-lifecycle"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/environment-variables",
+              "configuration/database",
+              "configuration/authentication"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "User Guides",
+        "groups": [
+          {
+            "group": "Admin",
+            "pages": [
+              "guides/admin/dashboard",
+              "guides/admin/managing-shipments",
+              "guides/admin/transporters-and-vehicles",
+              "guides/admin/routes",
+              "guides/admin/reports"
+            ]
+          },
+          {
+            "group": "AI Operations",
+            "pages": [
+              "guides/ai-ops/overview",
+              "guides/ai-ops/route-optimization",
+              "guides/ai-ops/delay-and-maintenance"
+            ]
+          },
+          {
+            "group": "Transporter & Driver",
+            "pages": [
+              "guides/transporter/dashboard",
+              "guides/driver/dashboard"
+            ]
+          },
+          {
+            "group": "Customer",
+            "pages": [
+              "guides/customer/tracking"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-role access control (Admin, Transporter, Driver, Customer) with session-based authentication via BetterAuth",
+    "End-to-end shipment lifecycle management: CREATED → ASSIGNED → PICKED_UP → IN_TRANSIT → DELIVERED",
+    "AI Operations dashboard with live GPS tracking, ML-powered route optimization, and predictive delay/maintenance analysis",
+    "Real-time rerouting using Google Routes traffic data and OpenWeather weather conditions",
+    "Transporter and vehicle fleet management with capacity, type, and maintenance tracking",
+    "Route management with billing rates, vendor rates, distance and estimated time",
+    "Reporting module with multi-dimensional filters and CSV export",
+    "Public package tracking page accessible without authentication",
+    "PostgreSQL database with Drizzle ORM and Docker Compose for local development"
+  ],
+  "publicApiSurface": [
+    "GET /api/shipments — List shipments (Admin: all; Transporter: own)",
+    "POST /api/shipments — Create a new shipment",
+    "GET /api/shipments/[id] — Get shipment details",
+    "PATCH /api/shipments/[id] — Update shipment status or assignment",
+    "GET /api/transporters — List transporters",
+    "GET /api/vehicles — List vehicles",
+    "GET /api/routes — List routes",
+    "GET /api/tracking-updates — Get tracking updates for a shipment",
+    "POST /api/tracking-updates — Add a tracking update",
+    "GET /api/dashboard/stats — Admin dashboard aggregate stats",
+    "GET /api/dashboard/recent-shipments — Recent shipments for dashboard",
+    "GET /api/dashboard/shipment-stats — Shipment volume by status",
+    "GET /api/operations-intelligence — AI operations data (live tracking, route recommendations, delay/maintenance predictions)",
+    "POST /api/operations-intelligence/actions — Apply an AI recommendation (assign, reroute, schedule-maintenance)",
+    "GET /api/driver/shipments — Driver's assigned shipments",
+    "GET /track/[packageCode] — Public shipment tracking page"
+  ]
+}

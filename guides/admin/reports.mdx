@@ -1,0 +1,71 @@
+---
+title: 'Shipment Reports, Filters, and CSV Export — TranslogiX'
+description: 'How to use the TranslogiX reports page to filter shipments by status, transporter, and date range, and export the matching rows to a CSV file.'
+---
+
+The Reports page provides a filtered view of all shipments in the system alongside a set of summary metrics. You can narrow down the shipment list by status, transporter, and date range, then export the filtered results to a CSV file for use in spreadsheets or external reporting tools. Navigate to **Admin → Reports** to access this page.
+
+## Summary metric cards
+
+Four metric cards appear at the top of the page. All four values update dynamically whenever you change the active filters.
+
+<CardGroup cols={4}>
+  <Card title="Total Shipments" icon="file-text">
+    Count of all shipments matching the current filter criteria.
+  </Card>
+  <Card title="Delivered" icon="circle-check">
+    Count of matching shipments with a DELIVERED status.
+  </Card>
+  <Card title="Pending" icon="clock">
+    Count of matching shipments with a CREATED status (not yet assigned).
+  </Card>
+  <Card title="Cancelled" icon="circle-x">
+    Count of matching shipments with a CANCELLED status.
+  </Card>
+</CardGroup>
+
+## Filters
+
+The filter panel below the metric cards provides four controls. Filters are applied client-side and take effect immediately without a page reload.
+
+| Filter | Type | Options |
+|---|---|---|
+| Status | Dropdown | All, CREATED, ASSIGNED, PICKED\_UP, IN\_TRANSIT, DELIVERED, CANCELLED |
+| Transporter | Dropdown | All, plus one entry per registered transporter |
+| From Date | Date input | Filters to shipments created on or after this date |
+| To Date | Date input | Filters to shipments created on or before this date (inclusive of the full day) |
+
+A **Clear Filters** button appears whenever any filter is set to a non-default value. Clicking it resets all four filters at once.
+
+<Note>
+The date filters apply to the shipment's `createdAt` timestamp, not to the pickup date or delivery deadline.
+</Note>
+
+## CSV export
+
+The **Export CSV** button appears above the shipments table and shows the count of rows that will be exported in parentheses (e.g., "Export CSV (42 rows)"). The button is disabled when no shipments match the current filters.
+
+Clicking the button generates a CSV file client-side and triggers an automatic browser download. The filename follows the pattern `translogix-shipments-report-YYYY-MM-DD.csv` using today's date.
+
+### Exported columns
+
+The CSV contains the following columns in this order:
+
+| Column | Source field |
+|---|---|
+| Package Code | `packageCode` |
+| Source | `source` |
+| Destination | `destination` |
+| Material Type | `materialType` |
+| Status | `status` (underscores replaced with spaces, e.g., "IN TRANSIT") |
+| Transporter | `transporterName` (empty string if unassigned) |
+| Vehicle | `vehicleNumber` (empty string if unassigned) |
+| Pickup Date | `pickupDate` (ISO date string) |
+| Delivery Deadline | `deliveryDeadline` (ISO date string) |
+| Created At | `createdAt` formatted as `YYYY-MM-DD HH:mm:ss` |
+
+Fields that contain commas, double-quotes, or newlines are automatically escaped per the CSV specification.
+
+## Shipments table
+
+Below the export button, the full list of filtered shipments is displayed in a table with columns: Package Code, Source, Destination, Material Type, Status, Transporter, Vehicle, Pickup Date, Deadline, and Created. Status values are shown as color-coded badges matching the same scheme used throughout the admin panel.

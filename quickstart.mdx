@@ -1,81 +1,132 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "TranslogiX Quickstart: Zero to First Shipment"
+description: "Clone TranslogiX, configure your environment, start the database, seed sample data, and create your first shipment — all in a single session."
 ---
 
-## Get started in three steps
+This guide walks you through setting up TranslogiX locally from a fresh clone to a running application with sample data. By the end you will have the dev server running at `http://localhost:3000`, four seeded user accounts ready to sign in, and sample shipments you can explore immediately.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
 
-### Step 1: Set up your local environment
+<Step title="Clone the repository">
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+```bash
+git clone https://github.com/fatelessdev/translogiX.git
+cd translogiX
+```
 
-### Step 2: Deploy your changes
+</Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Step title="Install dependencies">
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+TranslogiX uses [pnpm](https://pnpm.io) as its package manager. Install it globally if you don't have it, then install project dependencies:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+```bash
+npm install -g pnpm
+pnpm install
+```
 
-### Step 3: Go live
+</Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+<Step title="Set up environment variables">
 
-## Next steps
+Create a `.env` file in the project root with the following variables:
 
-Now that you have your docs running, explore these key features:
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/translogix
+BETTER_AUTH_SECRET=your-secret-key-min-32-chars
+BETTER_AUTH_URL=http://localhost:3000
+```
 
-<CardGroup cols={2}>
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string. The default value above matches the Docker Compose configuration exactly. |
+| `BETTER_AUTH_SECRET` | A random secret used to sign authentication tokens. Use at least 32 characters. |
+| `BETTER_AUTH_URL` | The public base URL of your app. Use `http://localhost:3000` for local development. |
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+<Tip>
+Generate a strong secret with: `openssl rand -base64 32`
+</Tip>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+</Step>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+<Step title="Start the database">
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+TranslogiX requires a PostgreSQL database. The included Docker Compose file starts a PostgreSQL 16 container named `translogix-postgres` on port `5432`:
 
-</CardGroup>
+```bash
+docker compose up -d
+```
+
+The container is configured with a health check. Wait a few seconds for it to become healthy before proceeding.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+The default credentials (`postgres` / `postgres`) and database name (`translogix`) match the `DATABASE_URL` value in the previous step. If you change them in Docker Compose, update `DATABASE_URL` to match.
+</Note>
+
+</Step>
+
+<Step title="Push the database schema">
+
+Apply the Drizzle schema to the running database:
+
+```bash
+pnpm db:push
+```
+
+This introspects `lib/db/schema.ts` and creates all tables in the `translogix` database without generating migration files.
+
+</Step>
+
+<Step title="Seed sample data">
+
+Populate the database with realistic sample data:
+
+```bash
+pnpm db:seed
+```
+
+The seed script creates the following:
+
+| Resource | Count | Details |
+|---|---|---|
+| Users | 4 | Admin, Transporter, Driver, Customer |
+| Transporters | 2 | Swift Cargo, FastRoute Logistics |
+| Vehicles | 5 | Trucks, a van, and a dumper across both transporters |
+| Routes | 3 | Mumbai→Delhi, Chennai→Bangalore, Kolkata→Hyderabad |
+| Shipments | 5 | One in each status: CREATED, ASSIGNED, IN\_TRANSIT, PICKED\_UP, DELIVERED |
+| Tracking updates | 8 | Four each for PKG-003 and PKG-004 |
+
+All four user accounts share the password `password123`.
+
+</Step>
+
+<Step title="Start the development server">
+
+```bash
+pnpm dev
+```
+
+This starts Next.js with Turbopack. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+</Step>
+
+<Step title="Sign in and explore">
+
+Navigate to [http://localhost:3000](http://localhost:3000) and sign in with any of the seeded accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@translogix.com` | `password123` |
+| Transporter | `transporter@translogix.com` | `password123` |
+| Driver | `driver@translogix.com` | `password123` |
+| Customer | `customer@translogix.com` | `password123` |
+
+Sign in as **Admin** first to get full visibility across shipments, transporters, vehicles, routes, and the AI Operations panel. Each role sees a tailored dashboard with the actions available to that role.
+
+</Step>
+
+</Steps>
+
+<Note>
+To browse and edit database records directly, run `pnpm db:studio` to open the Drizzle Studio UI in your browser.
 </Note>

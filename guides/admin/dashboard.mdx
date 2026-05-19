@@ -1,0 +1,65 @@
+---
+title: 'Admin Dashboard Overview and Key Metrics — TranslogiX'
+description: 'A guide to the TranslogiX admin dashboard: six stat cards, a shipment volume bar chart with per-status color coding, and the recent shipments table.'
+---
+
+The admin dashboard is the first screen you see after signing in with an ADMIN account. It gives you a real-time snapshot of your logistics operations across three sections: a row of summary stat cards, a bar chart breaking down shipment volume by status, and a scrollable table of the most recent shipments.
+
+## Stat cards
+
+Six cards appear at the top of the page, arranged in a responsive grid.
+
+<CardGroup cols={3}>
+  <Card title="Total Transporters" icon="truck">
+    The total number of transporter companies registered in the system, regardless of their active or inactive status.
+  </Card>
+  <Card title="Total Vehicles" icon="truck">
+    The total number of vehicles across all transporters, regardless of their current operational status.
+  </Card>
+  <Card title="Active Shipments" icon="package">
+    Shipments that are currently in progress — any shipment that is not yet DELIVERED or CANCELLED.
+  </Card>
+  <Card title="Completed" icon="circle-check">
+    The total count of shipments with a DELIVERED status.
+  </Card>
+  <Card title="Pending" icon="clock">
+    Shipments that have been created but not yet assigned to a transporter.
+  </Card>
+  <Card title="Revenue" icon="indian-rupee">
+    Aggregate revenue in Indian Rupees (₹), formatted using the `en-IN` locale (e.g., ₹1,25,000).
+  </Card>
+</CardGroup>
+
+## Shipment volume by status
+
+Below the stat cards is a bar chart titled **Shipment Volume by Status**. Each bar represents one shipment status and is color-coded to make the distribution immediately readable at a glance.
+
+| Status | Color |
+|---|---|
+| CREATED | Gray |
+| ASSIGNED | Blue |
+| PICKED\_UP | Yellow |
+| IN\_TRANSIT | Orange |
+| DELIVERED | Green |
+| CANCELLED | Red |
+
+Hovering over a bar shows a tooltip with the exact shipment count for that status. If no shipments exist yet, the chart area displays a "No shipment data available" message instead.
+
+## Recent shipments
+
+The **Recent Shipments** table lists the latest shipments ordered by creation date descending. It shows the following columns:
+
+| Column | Description |
+|---|---|
+| Package Code | Unique identifier for the shipment, displayed as a clickable link. |
+| Source | The origin location of the shipment. |
+| Destination | The delivery destination. |
+| Status | A color-coded badge matching the chart colors above. |
+| Transporter | The name of the assigned transporter, or a dash if unassigned. |
+| Created | The date the shipment record was created, formatted as "Jan 1, 2025". |
+
+<Note>
+Clicking anywhere on a row navigates to the full shipment detail page at `/admin/shipments/{id}`. The Package Code link in the first column does the same, without triggering the row click handler.
+</Note>
+
+A **View All** button in the table header takes you to the complete shipments list.
